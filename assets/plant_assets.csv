@@ -1,0 +1,29 @@
+tag,area,description_en,description_fr,equipment_type,controller,network,fluid_power,criticality
+FAB-CV-01,Fabrication,Boning line main conveyor,Convoyeur principal de la ligne de désossage,Conveyor,CompactLogix FAB-PLC-01,EtherNet/IP,,A
+FAB-VFD-01,Fabrication,Boning conveyor drive 5 HP,Variateur du convoyeur de désossage 5 HP,VFD,PowerFlex 525,EtherNet/IP,,A
+FAB-SAW-01,Fabrication,Primal band saw,Scie à ruban des coupes primaires,Machine,OEM,Hardwired,,B
+FAB-VIS-01,Fabrication,Cut grading camera (marbling / structure),Caméra de classement des pièces (persillé / structure),Vision system,Vision PC,EtherNet/IP + TCP,,A
+FAB-SRT-01,Fabrication,Grade sorting pusher (pneumatic),Poussoir de tri par qualité (pneumatique),Actuator,FAB-PLC-01,Hardwired,Pneumatic,B
+TRM-XR-01,Trim,X-ray fat analyzer (Foss MeatMaster-type),Analyseur de gras à rayons X (type Foss MeatMaster),Analyzer,Analyzer PC,Ethernet TCP,,A
+TRM-SC-03,Trim,Combo bin scale,Balance des bacs combo,Scale,Weight indicator,Modbus TCP,,B
+TRM-DMP-01,Trim,Hydraulic combo bin dumper,Basculeur hydraulique de bacs combo,Dumper,Omron NX1P TRM-PLC-01,EtherNet/IP,Hydraulic,B
+PK1-CV-01,Packaging,Infeed conveyor,Convoyeur d'entrée,Conveyor,Micro850 PK1-PLC-01,EtherNet/IP,,A
+PK1-CW-01,Packaging,Checkweigher,Trieuse pondérale,Scale,PK1-PLC-01,EtherNet/IP,,A
+PK1-MD-01,Packaging,Metal detector (CCP),Détecteur de métaux (CCP),Metal detector,PK1-PLC-01,Hardwired,,A
+PK1-RJ-01,Packaging,Reject pushers,Éjecteurs,Actuator,PK1-PLC-01,Hardwired,Pneumatic,A
+PK1-LB-01,Packaging,Box label print & apply,Impression et pose d'étiquettes boîtes,Label printer,PK1-PLC-01,TCP 9100,Pneumatic,B
+PK1-VIS-01,Packaging,Label verification camera,Caméra de vérification d'étiquette,Vision system,Smart camera,EtherNet/IP,,B
+SRT-CV-01,Sortation,Box sortation conveyor,Convoyeur de tri des boîtes,Conveyor,CompactLogix SRT-PLC-01,EtherNet/IP,,A
+SRT-SCN-01,Sortation,Fixed-mount barcode scanner,Lecteur de codes-barres fixe,Scanner,SRT-PLC-01,EtherNet/IP,,A
+SRT-DV-01,Sortation,Pneumatic diverter lane 1,Déviateur pneumatique voie 1,Diverter,SRT-PLC-01,Hardwired,Pneumatic,B
+SRT-DV-02,Sortation,Pneumatic diverter lane 2,Déviateur pneumatique voie 2,Diverter,SRT-PLC-01,Hardwired,Pneumatic,B
+SRT-DV-03,Sortation,Pneumatic diverter lane 3,Déviateur pneumatique voie 3,Diverter,SRT-PLC-01,Hardwired,Pneumatic,B
+SRT-DV-04,Sortation,Pneumatic diverter lane 4,Déviateur pneumatique voie 4,Diverter,SRT-PLC-01,Hardwired,Pneumatic,B
+PAL-ROB-01,Palletizing,Palletizing robot,Robot de palettisation,Robot,Robot controller,EtherNet/IP,Pneumatic,A
+PAL-SW-01,Palletizing,Stretch wrapper,Banderoleuse,Machine,OEM,EtherNet/IP,,B
+PAL-LB-02,Palletizing,Pallet SSCC label print & apply,Impression et pose étiquette palette SSCC,Label printer,PAL-PLC-01,TCP 9100,Pneumatic,B
+UT-NH3-01,Utilities,Ammonia refrigeration screw compressor,Compresseur à vis de réfrigération ammoniac,Compressor,Micro-panel,Modbus TCP,,A
+UT-AC-01,Utilities,Rotary screw air compressor 50 HP,Compresseur d'air à vis 50 HP,Compressor,Controller,Modbus TCP,Pneumatic,A
+UT-AD-01,Utilities,Refrigerated air dryer,Sécheur d'air frigorifique,Dryer,Controller,Hardwired,Pneumatic,B
+UT-HW-01,Utilities,Sanitation hot water skid 82 °C,Poste d'eau chaude de stérilisation 82 °C,Skid,PK1-PLC-01,EtherNet/IP,,A
+UT-P-201,Utilities,Hot water pump 5 HP,Pompe à eau chaude 5 HP,Pump,PowerFlex 525,EtherNet/IP,,A
