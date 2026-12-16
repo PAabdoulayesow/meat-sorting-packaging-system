@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PK1 Packaging Line – HMI</title>
+<style>
+  /* ISA-101 high-performance HMI: grey background, colour reserved for abnormal states */
+  :root { --bg:#d9d9d9; --panel:#ececec; --line:#7a7a7a; --text:#1e1e1e; --muted:#5a5a5a;
+          --run:#3c3c3c; --stop:#ffffff; --crit:#d6001c; --high:#ff8c00; --med:#e6c700; --low:#3a75c4; --ok:#2e7d32; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; background:var(--bg); color:var(--text); font-size:14px; }
+  header { display:flex; align-items:center; gap:16px; background:#4a4a4a; color:#fff; padding:6px 14px; }
+  header h1 { font-size:16px; margin:0; font-weight:600; }
+  header .sp { flex:1; }
+  .pill { padding:3px 10px; border-radius:3px; font-weight:bold; background:#6a6a6a; }
+  .pill.crit { background:var(--crit); } .pill.ok { background:#5f5f5f; }
+  nav { display:flex; gap:2px; background:#bdbdbd; padding:4px 10px 0; }
+  nav button { border:1px solid #9a9a9a; border-bottom:none; background:#cfcfcf; padding:7px 16px; cursor:pointer; font-size:14px; }
+  nav button.on { background:var(--panel); font-weight:bold; }
+  main { padding:12px; }
+  .screen { display:none; } .screen.on { display:block; }
+  .grid { display:grid; grid-template-columns: 2.2fr 1fr; gap:12px; }
+  .card { background:var(--panel); border:1px solid #b5b5b5; padding:10px 12px; }
+  .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.04em; margin:0 0 8px; color:var(--muted); }
+  .kv { display:grid; grid-template-columns: 1fr auto; row-gap:6px; }
+  .kv b { font-size:18px; text-align:right; font-variant-numeric: tabular-nums; }
+  .btns { display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; }
+  .btns button { padding:10px 4px; font-size:13px; font-weight:bold; border:1px solid #8a8a8a; background:#f7f7f7; cursor:pointer; }
+  .btns button:disabled { color:#aaa; cursor:not-allowed; }
+  .btns button.abort { border-color:var(--crit); color:var(--crit); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { border-bottom:1px solid #c8c8c8; padding:5px 6px; text-align:left; }
+  th { background:#dedede; }
+  td.num { text-align:right; font-variant-numeric: tabular-nums; font-family: Consolas, monospace; }
+  .prio { display:inline-block; width:22px; height:18px; text-align:center; font-weight:bold; color:#fff; border-radius:2px; }
+  .prio.CRITICAL { background:var(--crit); } .prio.HIGH { background:var(--high); } .prio.MEDIUM { background:var(--med); color:#000; } .prio.LOW { background:var(--low); }
+  tr.unack td { font-weight:bold; }
+  tr.unack .blink { animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity:.2; } }
+  .states { display:grid; grid-template-columns: repeat(5, 1fr); gap:10px; }
+  .st { border:2px solid var(--line); background:#f4f4f4; padding:10px 4px; text-align:center; font-weight:bold; font-size:12px; }
+  .st.cur { background:#3c3c3c; color:#fff; border-color:#000; }
+  .st.cur.bad { background:var(--crit); border-color:var(--crit); }
+  .st.empty { visibility:hidden; }
+  .steps li { padding:3px 0; } .steps li.done { color:var(--ok); } .steps li.now { font-weight:bold; }
+  .small { color:var(--muted); font-size:12px; }
+  canvas { width:100%; height:260px; background:#f7f7f7; border:1px solid #c8c8c8; }
+  .mode { font-size:12px; }
+  select { font-size:13px; }
+  footer { padding:4px 14px; font-size:12px; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1 data-i18n="title">PK1 Packaging Line</h1>
+  <span id="packml" class="pill">—</span>
+  <span id="alarmPill" class="pill ok">0</span>
+  <span class="sp"></span>
+  <span class="mode" id="mode">DEMO</span>
+  <select id="lang"><option value="en">EN</option><option value="fr">FR</option></select>
+  <span id="clock"></span>
+</header>
+<nav>
+  <button data-s="ov" class="on" data-i18n="tabOverview">Overview</button>
+  <button data-s="al" data-i18n="tabAlarms">Alarms</button>
+  <button data-s="sq" data-i18n="tabSequence">Sequence</button>
+  <button data-s="rg" data-i18n="tabRegisters">Registers</button>
+  <button data-s="tr" data-i18n="tabTrend">Trend</button>
+</nav>
+<main>
+<!-- ============ OVERVIEW ============ -->
+<section class="screen on" id="ov">
+  <div class="grid">
+    <div class="card">
+      <h2 data-i18n="lineView">Line view</h2>
+      <svg id="mimic" viewBox="0 0 760 260" width="100%">
+        <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7a7a7a"/></marker></defs>
+        <text x="10" y="18" font-size="12" fill="#5a5a5a" data-i18n="flow">Product flow →</text>
+        <!-- conveyors: fill set by script (dark = running, white = stopped) -->
+        <g font-size="12" text-anchor="middle">
+          <rect id="m3" x="10"  y="110" width="150" height="26" stroke="#555" fill="#fff"/><text x="85"  y="170" data-i18n="infeed">Infeed CV-01</text>
+          <rect id="m2" x="175" y="110" width="150" height="26" stroke="#555" fill="#fff"/><text x="250" y="170" data-i18n="cw">Checkweigher CW-01</text>
+          <rect id="m1" x="340" y="110" width="170" height="26" stroke="#555" fill="#fff"/><text x="425" y="170" data-i18n="md">Metal detector MD-01</text>
+          <rect id="m0" x="525" y="110" width="150" height="26" stroke="#555" fill="#fff"/><text x="600" y="170" data-i18n="lbl">Label LB-01</text>
+          <!-- metal detector aperture -->
+          <rect x="395" y="96" width="60" height="54" fill="none" stroke="#555" stroke-width="3"/>
+          <!-- scale -->
+          <polygon points="200,136 300,136 290,146 210,146" fill="#999"/>
+          <text id="wt" x="250" y="80" font-size="20" font-weight="bold">0.00 kg</text>
+          <text id="res" x="250" y="100" font-size="12">—</text>
+          <!-- rejects -->
+          <rect id="rjW" x="320" y="190" width="40" height="40" fill="#fff" stroke="#555"/><text x="340" y="246" font-size="11">RJ-W</text>
+          <rect id="rjM" x="490" y="190" width="40" height="40" fill="#fff" stroke="#555"/><text x="510" y="246" font-size="11" data-i18n="rjm">RJ-MD (locked)</text>
+          <line x1="680" y1="123" x2="740" y2="123" stroke="#7a7a7a" stroke-width="2" marker-end="url(#ar)"/>
+          <text x="715" y="105" font-size="11" data-i18n="pal">Palletizer</text>
+        </g>
+        <!-- stack light -->
+        <g>
+          <rect x="700" y="20" width="24" height="70" fill="#bbb" stroke="#555"/>
+          <circle id="slR" cx="712" cy="32" r="8" fill="#888"/>
+          <circle id="slA" cx="712" cy="55" r="8" fill="#888"/>
+          <circle id="slG" cx="712" cy="78" r="8" fill="#888"/>
+        </g>
+      </svg>
+      <p class="small" data-i18n="legend">Dark conveyor = running, white = stopped. Colour only appears for abnormal conditions (ISA-101).</p>
+    </div>
+    <div>
+      <div class="card">
+        <h2 data-i18n="production">Production</h2>
+        <div class="kv">
+          <span data-i18n="recipe">Recipe</span><b id="recipe">—</b>
+          <span data-i18n="accepted">Accepted</span><b id="cAcc">0</b>
+          <span data-i18n="rejW">Weight rejects</span><b id="cRw">0</b>
+          <span data-i18n="rejM">Metal rejects</span><b id="cRm">0</b>
+          <span data-i18n="speed">Speed (boxes/min)</span><b id="spd">0.0</b>
+          <span data-i18n="serial">Last label serial</span><b id="ser">—</b>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h2 data-i18n="commands">Commands (PackML)</h2>
+        <div class="btns">
+          <button data-c="4" data-i18n="cReset">Reset</button>
+          <button data-c="1" data-i18n="cStart">Start</button>
+          <button data-c="2" data-i18n="cStop">Stop</button>
+          <button data-c="8" data-i18n="cHold">Hold</button>
+          <button data-c="16" data-i18n="cUnhold">Unhold</button>
+          <button data-c="64" data-i18n="cClear">Clear</button>
+          <button data-c="32" class="abort" data-i18n="cAbort">Abort</button>
+        </div>
+        <p class="small" data-i18n="cmdHelp">Buttons are enabled only when the command is valid in the current state.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ALARMS ============ -->
+<section class="screen" id="al">
+  <div class="card">
+    <h2 data-i18n="activeAlarms">Active alarms</h2>
+    <table><thead><tr><th>P</th><th data-i18n="time">Time</th><th>Tag</th><th data-i18n="message">Message</th><th data-i18n="state">State</th><th></th></tr></thead>
+    <tbody id="alActive"></tbody></table>
+    <p><button id="ackAll" data-i18n="ackAll">Acknowledge all</button></p>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h2 data-i18n="journal">Alarm journal</h2>
+    <table><thead><tr><th data-i18n="time">Time</th><th>Tag</th><th data-i18n="event">Event</th></tr></thead><tbody id="alJournal"></tbody></table>
+  </div>
+</section>
+
+<!-- ============ SEQUENCE ============ -->
+<section class="screen" id="sq">
+  <div class="grid">
+    <div class="card">
+      <h2 data-i18n="packmlModel">PackML state model</h2>
+      <div class="states" id="states"></div>
+      <p class="small" data-i18n="seqHelp">Reset → Idle → Start → Starting (drives one by one, downstream first) → Execute. Stop empties the line before stopping. Any fault → Aborting → Aborted → Clear → Stopped.</p>
+    </div>
+    <div class="card">
+      <h2 data-i18n="startSeq">Starting sequence</h2>
+      <ol class="steps" id="steps"></ol>
+      <h2 style="margin-top:14px" data-i18n="drives">Drive feedback</h2>
+      <div class="kv" id="drives"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REGISTERS ============ -->
+<section class="screen" id="rg">
+  <div class="card">
+    <h2 data-i18n="regTable">Modbus TCP register table — unit ID 1 (live)</h2>
+    <table><thead><tr><th>HR</th><th>4xxxx</th><th>Tag</th><th>R/W</th><th data-i18n="raw">Raw</th><th data-i18n="eng">Engineering value</th><th data-i18n="desc">Description</th></tr></thead>
+    <tbody id="regs"></tbody></table>
+  </div>
+</section>
+
+<!-- ============ TREND ============ -->
+<section class="screen" id="tr">
+  <div class="card">
+    <h2 data-i18n="trendTitle">Net weight per box (kg) with recipe limits</h2>
+    <canvas id="trend" width="1100" height="260"></canvas>
+  </div>
+</section>
+</main>
+<footer data-i18n="foot">PK1 packaging cell – meat sorting &amp; packaging system</footer>
+
+<script>
+// ------------------------------------------------------------------ i18n
+const T = {
+ en:{title:"PK1 Packaging Line",tabOverview:"Overview",tabAlarms:"Alarms",tabSequence:"Sequence",tabRegisters:"Registers",tabTrend:"Trend",
+  lineView:"Line view",flow:"Product flow →",infeed:"Infeed CV-01",cw:"Checkweigher CW-01",md:"Metal detector MD-01",lbl:"Label LB-01",rjm:"RJ-MD (locked)",pal:"Palletizer",
+  legend:"Dark conveyor = running, white = stopped. Colour only appears for abnormal conditions (ISA-101).",
+  production:"Production",recipe:"Recipe",accepted:"Accepted",rejW:"Weight rejects",rejM:"Metal rejects",speed:"Speed (boxes/min)",serial:"Last label serial",
+  commands:"Commands (PackML)",cReset:"Reset",cStart:"Start",cStop:"Stop",cHold:"Hold",cUnhold:"Unhold",cClear:"Clear",cAbort:"Abort",
+  cmdHelp:"Buttons are enabled only when the command is valid in the current state.",
+  activeAlarms:"Active alarms",time:"Time",message:"Message",state:"State",ackAll:"Acknowledge all",journal:"Alarm journal",event:"Event",
+  packmlModel:"PackML state model",seqHelp:"Reset → Idle → Start → Starting (drives one by one, downstream first) → Execute. Stop empties the line before stopping. Any fault → Aborting → Aborted → Clear → Stopped.",
+  startSeq:"Starting sequence",drives:"Drive feedback",regTable:"Modbus TCP register table — unit ID 1 (live)",raw:"Raw",eng:"Engineering value",desc:"Description",
+  trendTitle:"Net weight per box (kg) with recipe limits",foot:"PK1 packaging cell – meat sorting & packaging system",
+  unack:"UNACK",ack:"ACK",active:"ACTIVE",cleared:"CLEARED",acked:"ACKNOWLEDGED",run:"RUNNING",stop:"STOPPED",
+  steps:["Label applicator","Metal detector conveyor","Checkweigher belt","Infeed conveyor"],
+  res:{0:"—",1:"ACCEPT",2:"UNDER",3:"OVER",4:"UNSTABLE"},
+  alarms:{0:"Metal detector fault / healthy signal lost",1:"Metal reject not confirmed – line stopped",2:"Checkweigher unstable (3 in a row)",3:"Reject bin full",4:"Emergency stop pressed",5:"Metal detector test overdue",6:"Palletizer full – line suspended",7:"Sequence aborted (feedback / operator)"},
+  regs:{0:"Increments every scan (comm watchdog)",1:"0 stopped, 1 running, 2 faulted",2:"Alarm bit field",3:"1 accept, 2 under, 3 over, 4 unstable",4:"Net weight high word (g)",5:"Net weight low word (g)",6:"Active recipe",7:"Accepted boxes",8:"Weight rejects",9:"Metal rejects",10:"0 run, 1 reject pending, 2 fault",11:"Last label serial",12:"Boxes/min × 10",13:"PackML state",14:"Sequence step",15:"Drive running bits",20:"Command word (one-shot)",21:"Recipe select"}},
+ fr:{title:"Ligne d'emballage PK1",tabOverview:"Vue générale",tabAlarms:"Alarmes",tabSequence:"Séquence",tabRegisters:"Registres",tabTrend:"Tendance",
+  lineView:"Vue de la ligne",flow:"Sens du produit →",infeed:"Convoyeur entrée CV-01",cw:"Trieuse pondérale CW-01",md:"Détecteur de métaux MD-01",lbl:"Étiqueteuse LB-01",rjm:"RJ-MD (verrouillé)",pal:"Palettiseur",
+  legend:"Convoyeur foncé = en marche, blanc = arrêté. La couleur n'apparaît que pour les états anormaux (ISA-101).",
+  production:"Production",recipe:"Recette",accepted:"Acceptées",rejW:"Rejets poids",rejM:"Rejets métal",speed:"Cadence (boîtes/min)",serial:"Dernier n° d'étiquette",
+  commands:"Commandes (PackML)",cReset:"Réarmer",cStart:"Démarrer",cStop:"Arrêter",cHold:"Pause",cUnhold:"Reprendre",cClear:"Acquitter défaut",cAbort:"Abandon (Abort)",
+  cmdHelp:"Les boutons ne sont actifs que si la commande est valide dans l'état actuel.",
+  activeAlarms:"Alarmes actives",time:"Heure",message:"Message",state:"État",ackAll:"Acquitter tout",journal:"Journal des alarmes",event:"Événement",
+  packmlModel:"Modèle d'états PackML",seqHelp:"Réarmer → Idle → Démarrer → Starting (variateurs un par un, de l'aval vers l'amont) → Execute. L'arrêt vide la ligne avant de couper. Tout défaut → Aborting → Aborted → Acquitter → Stopped.",
+  startSeq:"Séquence de démarrage",drives:"Retours de marche",regTable:"Table des registres Modbus TCP — esclave 1 (temps réel)",raw:"Brut",eng:"Valeur physique",desc:"Description",
+  trendTitle:"Poids net par boîte (kg) avec limites de recette",foot:"Cellule d'emballage PK1 – système de tri et d'emballage de viande",
+  unack:"NON ACQ.",ack:"ACQ.",active:"ACTIVE",cleared:"DISPARUE",acked:"ACQUITTÉE",run:"MARCHE",stop:"ARRÊT",
+  steps:["Étiqueteuse","Convoyeur détecteur de métaux","Bande de pesage","Convoyeur d'entrée"],
+  res:{0:"—",1:"ACCEPTÉE",2:"SOUS-POIDS",3:"SUR-POIDS",4:"INSTABLE"},
+  alarms:{0:"Défaut détecteur de métaux / signal de bon fonctionnement perdu",1:"Rejet métal non confirmé – ligne arrêtée",2:"Pesée instable (3 de suite)",3:"Bac de rejet plein",4:"Arrêt d'urgence enclenché",5:"Test du détecteur de métaux en retard",6:"Palettiseur plein – ligne suspendue",7:"Séquence interrompue (retour de marche / opérateur)"},
+  regs:{0:"Incrémenté à chaque cycle (chien de garde comm.)",1:"0 arrêt, 1 marche, 2 défaut",2:"Mot d'alarmes (bits)",3:"1 acceptée, 2 sous-poids, 3 sur-poids, 4 instable",4:"Poids net mot fort (g)",5:"Poids net mot faible (g)",6:"Recette active",7:"Boîtes acceptées",8:"Rejets poids",9:"Rejets métal",10:"0 marche, 1 rejet en attente, 2 défaut",11:"Dernier n° d'étiquette",12:"Boîtes/min × 10",13:"État PackML",14:"Étape de séquence",15:"Bits de marche variateurs",20:"Mot de commande (impulsion)",21:"Sélection recette"}}
+};
+let L = (new URLSearchParams(location.search).get("lang")) || "en";
+const $ = id => document.getElementById(id);
+function applyLang(){ document.documentElement.lang=L; $("lang").value=L;
+  document.querySelectorAll("[data-i18n]").forEach(e=>{const v=T[L][e.dataset.i18n]; if(typeof v==="string") e.textContent=v;}); }
+
+// ------------------------------------------------------------------ constants
+const PACKML = {1:"CLEARING",2:"STOPPED",3:"STARTING",4:"IDLE",5:"SUSPENDED",6:"EXECUTE",7:"STOPPING",8:"ABORTING",9:"ABORTED",10:"HOLDING",11:"HELD",12:"UNHOLDING",15:"RESETTING"};
+const LAYOUT = [2,15,4,3,6, 0,11,10,12,5, 0,9,8,1,7];
+const ALARM_PRIO = {0:"HIGH",1:"CRITICAL",2:"MEDIUM",3:"MEDIUM",4:"CRITICAL",5:"HIGH",6:"LOW",7:"HIGH"};
+const ALARM_TAG  = {0:"MD_FAULT",1:"REJECT_NOT_CONFIRMED",2:"WEIGH_UNSTABLE",3:"REJECT_BIN_FULL",4:"ESTOP",5:"MD_TEST_DUE",6:"DOWNSTREAM_BLOCKED",7:"SEQ_ABORT"};
+const REG_TAGS = {0:"HEARTBEAT",1:"LINE_STATE",2:"ALARM_WORD",3:"LAST_RESULT",4:"LAST_NET_HI",5:"LAST_NET_LO",6:"RECIPE_ACTIVE",7:"CNT_ACCEPT",8:"CNT_REJ_WEIGHT",9:"CNT_REJ_METAL",10:"MD_STATE",11:"LAST_SERIAL",12:"SPEED_BPM_X10",13:"PACKML_STATE",14:"SEQ_STEP",15:"MOTOR_BITS",20:"CMD_WORD",21:"RECIPE_SELECT"};
+const VALID = {4:[2], 1:[4], 2:[4,6,5,11], 8:[6], 16:[11], 64:[9], 32:[1,2,3,4,5,6,7,10,11,12,15]};
+const LIMITS = {1:[18,32], 2:[0.985,1.1]};
+
+// ------------------------------------------------------------------ DEMO simulator (used when no bridge is found)
+const demo = { r:new Array(22).fill(0), st:2, step:0, t:0, motors:[0,0,0,0], acc:0, rw:0, rm:0, ser:0, next:10, blocked:0, alarms:0 };
+demo.r[6]=1; demo.r[21]=1;
+function demoScan(){
+  const d=demo, cmd=d.r[20]; d.r[20]=0; d.t++;
+  const go=s=>{d.st=s; d.step=0; d.t=0;};
+  if(cmd&32 && d.st!==8 && d.st!==9) go(8);
+  switch(d.st){
+    case 8: d.motors=[0,0,0,0]; go(9); break;
+    case 9: if(cmd&64){ d.alarms&=~0x83; go(1);} break;
+    case 1: go(2); break;
+    case 2: if(cmd&4) go(15); break;
+    case 15: if(d.t>=10) go(4); break;
+    case 4: if(cmd&1) go(3); else if(cmd&2) go(7); break;
+    case 3: case 12:
+      if(d.step<4){ d.motors[d.step]=1; if(d.t>=10){ d.step++; d.t=0; } } else go(6); break;
+    case 6:
+      if(cmd&2) go(7); else if(cmd&8) go(10);
+      else if(Math.random()<0.004){ d.blocked=30; d.motors[3]=0; go(5); }
+      else if(Math.random()<0.002){ d.alarms|=2; d.motors=[0,0,0,0]; go(9); }
+      break;
+    case 5: if(--d.blocked<=0){ d.motors[3]=1; go(6);} break;
+    case 10: d.motors[3]=0; if(d.t>=30){ d.motors=[0,0,0,0]; go(11);} break;
+    case 11: if(cmd&16) go(12); else if(cmd&2) go(7); break;
+    case 7: d.motors[3]=0; if(d.t>=30){ d.motors=[0,0,0,0]; go(2);} break;
+  }
+  d.alarms = d.st===5 ? d.alarms|64 : d.alarms&~64;
+  if(d.st===6 && --d.next<=0){
+    d.next=8+Math.floor(Math.random()*7);
+    const net=Math.round(16500+Math.random()*16300), stable=Math.random()>0.03;
+    let res = !stable?4 : net<18000?2 : net>32000?3 : 1;
+    if(res===1){ d.acc++; d.ser++; } else d.rw++;
+    if(Math.random()<0.03) d.rm++;
+    d.r[3]=res; d.r[4]=net>>16; d.r[5]=net&0xFFFF;
+  }
+  const r=d.r; r[0]=(r[0]+1)&0xFFFF; r[1]=(d.st===8||d.st===9)?2:([5,6,7,10].includes(d.st)?1:0);
+  r[2]=d.alarms; r[7]=d.acc; r[8]=d.rw; r[9]=d.rm; r[10]=d.st===9&&(d.alarms&2)?2:0; r[11]=d.ser;
+  r[12]=d.st===6?545:0; r[13]=d.st; r[14]=d.step; r[15]=d.motors.reduce((a,m,i)=>a|(m<<i),0);
+}
+
+// ------------------------------------------------------------------ data access (LIVE bridge or DEMO)
+let live=false;
+async function readRegs(){
+  if(live){ try{ const j=await (await fetch("/api/state")).json(); return j.registers; }catch(e){ return null; } }
+  demoScan(); return demo.r.slice();
+}
+async function sendCmd(bits){
+  if(live){ await fetch("/api/cmd",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({bits})}); }
+  else demo.r[20]=bits;
+}
+
+// ------------------------------------------------------------------ alarm handling (ACTIVE/UNACK -> ACK -> CLEARED)
+const alarms={}; const journal=[]; let prevWord=0;
+function now(){ return new Date().toLocaleTimeString("en-GB",{hour12:false}); }
+function updateAlarms(word){
+  for(let b=0;b<8;b++){
+    const on=(word>>b)&1, was=(prevWord>>b)&1;
+    if(on&&!was){ alarms[b]={t:now(),ack:false}; journal.unshift({t:now(),tag:ALARM_TAG[b],e:"active"}); }
+    if(!on&&was){ journal.unshift({t:now(),tag:ALARM_TAG[b],e:"cleared"}); if(alarms[b]&&alarms[b].ack) delete alarms[b]; else if(alarms[b]) alarms[b].cleared=true; }
+  }
+  prevWord=word; journal.length=Math.min(journal.length,40);
+}
+
+// ------------------------------------------------------------------ rendering
+const trendData=[];
+function render(r){
+  const st=r[13], net=((r[4]<<16)|r[5])/1000, word=r[2];
+  updateAlarms(word);
+  const unack=Object.values(alarms).filter(a=>!a.ack).length, nAct=Object.keys(alarms).length;
+  $("packml").textContent=PACKML[st]||"?"; $("packml").className="pill"+((st===8||st===9)?" crit":"");
+  $("alarmPill").textContent=(L==="fr"?"Alarmes: ":"Alarms: ")+nAct; $("alarmPill").className="pill"+(unack?" crit":" ok");
+  $("clock").textContent=now();
+  // mimic
+  for(let i=0;i<4;i++) $("m"+i).setAttribute("fill",(r[15]>>i)&1?"#3c3c3c":"#ffffff");
+  $("wt").textContent=net.toFixed(2)+" kg"; $("res").textContent=T[L].res[r[3]];
+  $("res").setAttribute("fill", r[3]>1?"#d6001c":"#1e1e1e");
+  $("rjM").setAttribute("fill", word&2?"#d6001c":"#fff"); $("rjW").setAttribute("fill", word&4?"#e6c700":"#fff");
+  $("slR").setAttribute("fill", r[1]===2?"#d6001c":"#888"); $("slA").setAttribute("fill", word&&r[1]!==2?"#ff8c00":"#888"); $("slG").setAttribute("fill", r[1]===1?"#2e7d32":"#888");
+  $("recipe").textContent=r[6]; $("cAcc").textContent=r[7]; $("cRw").textContent=r[8]; $("cRm").textContent=r[9];
+  $("spd").textContent=(r[12]/10).toFixed(1); $("ser").textContent=String(r[11]).padStart(6,"0");
+  document.querySelectorAll(".btns button").forEach(b=>b.disabled=!VALID[b.dataset.c].includes(st));
+  // alarms tables
+  $("alActive").innerHTML=Object.entries(alarms).map(([b,a])=>`<tr class="${a.ack?"":"unack"}"><td><span class="prio ${ALARM_PRIO[b]} blink">${ALARM_PRIO[b][0]}</span></td><td>${a.t}</td><td>${ALARM_TAG[b]}</td><td>${T[L].alarms[b]}</td><td>${a.cleared?T[L].cleared:T[L].active} / ${a.ack?T[L].ack:T[L].unack}</td><td>${a.ack?"":`<button onclick="ack(${b})">${T[L].ack}</button>`}</td></tr>`).join("");
+  $("alJournal").innerHTML=journal.map(j=>`<tr><td>${j.t}</td><td>${j.tag}</td><td>${j.e==="active"?T[L].active:j.e==="ack"?T[L].acked:T[L].cleared}</td></tr>`).join("");
+  // sequence
+  $("states").innerHTML=LAYOUT.map(s=>s?`<div class="st ${s===st?"cur"+((s===8||s===9)?" bad":""):""}">${PACKML[s]}<br><span class="small" style="color:inherit">${s}</span></div>`:`<div class="st empty"></div>`).join("");
+  const step=r[14], starting=(st===3||st===12);
+  $("steps").innerHTML=T[L].steps.map((n,i)=>`<li class="${starting&&i<step||(r[15]>>i)&1&&!starting?"done":""} ${starting&&i===step?"now":""}">${n}</li>`).join("");
+  $("drives").innerHTML=T[L].steps.map((n,i)=>`<span>${n}</span><b style="font-size:13px">${(r[15]>>i)&1?T[L].run:T[L].stop}</b>`).join("");
+  // registers
+  const eng = i => ({1:["STOPPED","RUNNING","FAULTED"][r[1]],2:"0x"+word.toString(16).toUpperCase().padStart(4,"0"),3:T[L].res[r[3]],4:net.toFixed(3)+" kg",12:(r[12]/10).toFixed(1)+" bpm",13:PACKML[st],15:"0b"+r[15].toString(2).padStart(4,"0")})[i] ?? r[i];
+  $("regs").innerHTML=Object.keys(REG_TAGS).map(Number).map(i=>`<tr><td class="num">${i}</td><td class="num">${40001+i}</td><td>${REG_TAGS[i]}</td><td>${i>=20?"W":"R"}</td><td class="num">${r[i]}</td><td class="num">${eng(i)}</td><td>${T[L].regs[i]}</td></tr>`).join("");
+  // trend
+  if(r[7]+r[8]!==render.last){ render.last=r[7]+r[8]; if(net>0){ trendData.push(net); if(trendData.length>60) trendData.shift(); } }
+  drawTrend(r[6]);
+}
+function drawTrend(recipe){
+  const c=$("trend"), g=c.getContext("2d"), W=c.width, H=c.height, [lo,hi]=LIMITS[recipe]||[0,40];
+  const ymin=lo*0.85, ymax=hi*1.1, y=v=>H-20-(v-ymin)/(ymax-ymin)*(H-40);
+  g.clearRect(0,0,W,H); g.font="12px Arial"; g.fillStyle="#5a5a5a";
+  g.strokeStyle="#d6001c"; g.setLineDash([6,4]); [lo,hi].forEach(v=>{g.beginPath(); g.moveTo(40,y(v)); g.lineTo(W-10,y(v)); g.stroke(); g.fillText(v+" kg",2,y(v)+4);}); g.setLineDash([]);
+  g.strokeStyle="#3c3c3c"; g.lineWidth=2; g.beginPath();
+  trendData.forEach((v,i)=>{const x=40+i*(W-50)/59; i?g.lineTo(x,y(v)):g.moveTo(x,y(v));}); g.stroke();
+  trendData.forEach((v,i)=>{const x=40+i*(W-50)/59; g.fillStyle=(v<lo||v>hi)?"#d6001c":"#3c3c3c"; g.beginPath(); g.arc(x,y(v),3,0,7); g.fill();});
+}
+window.ack=b=>{ if(alarms[b]){ alarms[b].ack=true; journal.unshift({t:now(),tag:ALARM_TAG[b],e:"ack"}); if(alarms[b].cleared) delete alarms[b]; } };
+$("ackAll").onclick=()=>Object.keys(alarms).forEach(b=>ack(b));
+
+// ------------------------------------------------------------------ UI wiring
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button,.screen").forEach(e=>e.classList.remove("on"));
+  b.classList.add("on"); $(b.dataset.s).classList.add("on"); });
+document.querySelectorAll(".btns button").forEach(b=>b.onclick=()=>sendCmd(+b.dataset.c));
+$("lang").onchange=e=>{L=e.target.value; applyLang();};
+const startTab=new URLSearchParams(location.search).get("tab"); if(startTab) document.querySelector(`nav button[data-s="${startTab}"]`)?.click();
+
+(async()=>{
+  try{ const r=await fetch("/api/state",{cache:"no-store"}); live=r.ok; }catch(e){ live=false; }
+  $("mode").textContent=live?"LIVE – Modbus TCP":"DEMO";
+  applyLang();
+  setInterval(async()=>{ const r=await readRegs(); if(r) render(r); }, live?250:100);
+})();
+</script>
+</body>
+</html>
