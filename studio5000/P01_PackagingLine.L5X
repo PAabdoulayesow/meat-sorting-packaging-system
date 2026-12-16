@@ -1,0 +1,677 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="30.00" TargetName="P01_PackagingLine" TargetType="Program" TargetClass="Standard" ContainsContext="true" ExportDate="Tue Dec 15 20:30:00 2026" ExportOptions="References NoRawData DecoratedData Context Dependencies ForceProtectedEncoding AllProjDocTrans">
+<Controller Use="Context" Name="MeatLine">
+<DataTypes Use="Context">
+</DataTypes>
+<Tags Use="Context">
+</Tags>
+<Programs Use="Context">
+<Program Use="Target" Name="P01_PackagingLine" TestEdits="false" MainRoutineName="MainRoutine" Disabled="false" UseAsFolder="false">
+<Description><![CDATA[Automated meat sorting and packaging line - Industry-sponsored project, Universite de Poitiers 2014-2016 (re-implemented 2026). Author: Papa Abdoulaye Sow]]></Description>
+<Tags>
+<Tag Name="I_EStop_OK" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[E-stop safety relay healthy (1 = OK)]]></Description>
+</Tag>
+<Tag Name="I_Stop_PB" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Stop push-button, NC contact (1 = not pressed)]]></Description>
+</Tag>
+<Tag Name="I_Start_PB" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Start push-button, NO contact]]></Description>
+</Tag>
+<Tag Name="I_Air_Pressure_OK" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Compressed air pressure switch (pneumatics)]]></Description>
+</Tag>
+<Tag Name="I_VFD_Ready" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Conveyor VFD ready]]></Description>
+</Tag>
+<Tag Name="I_VFD_Fault" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Conveyor VFD fault]]></Description>
+</Tag>
+<Tag Name="I_VFD_Running" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Conveyor VFD running feedback]]></Description>
+</Tag>
+<Tag Name="I_Box_At_Scale" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Photo-eye: box on checkweigher]]></Description>
+</Tag>
+<Tag Name="I_Scale_Stable" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Checkweigher: weight stable]]></Description>
+</Tag>
+<Tag Name="I_Scale_Gross_g" TagType="Base" DataType="REAL" Radix="Float" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Checkweigher gross weight (g)]]></Description>
+</Tag>
+<Tag Name="I_MD_Detect" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Metal detector: contaminant detected]]></Description>
+</Tag>
+<Tag Name="I_MD_Healthy" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Metal detector healthy / no fault (fail-safe)]]></Description>
+</Tag>
+<Tag Name="I_Reject_Bin_Confirm" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Photo-eye in locked reject bin (reject confirmation)]]></Description>
+</Tag>
+<Tag Name="I_Encoder_Counts" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Sortation conveyor encoder (counts)]]></Description>
+</Tag>
+<Tag Name="I_Sort_Induct_PE" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Photo-eye at sorter induct]]></Description>
+</Tag>
+<Tag Name="I_Cut_At_Camera" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Photo-eye: cut under grading camera]]></Description>
+</Tag>
+<Tag Name="I_Cam_Ready" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Vision system ready]]></Description>
+</Tag>
+<Tag Name="I_Cam_Result_Valid" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Vision result valid]]></Description>
+</Tag>
+<Tag Name="I_Cam_Grade" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Vision grade: 1=A 2=AA 3=AAA 4=Prime 0=no-read]]></Description>
+</Tag>
+<Tag Name="I_DMP_Guard_Closed" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Combo dumper guard / light curtain clear]]></Description>
+</Tag>
+<Tag Name="I_HPU_Running" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Hydraulic power unit running]]></Description>
+</Tag>
+<Tag Name="I_Combo_Present" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Combo bin in dumper cradle]]></Description>
+</Tag>
+<Tag Name="I_Hopper_Ready" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Grinder hopper not full]]></Description>
+</Tag>
+<Tag Name="I_DMP_Start_PB" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Dumper start push-button]]></Description>
+</Tag>
+<Tag Name="I_DMP_Clamped" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Dumper clamp closed limit switch]]></Description>
+</Tag>
+<Tag Name="I_DMP_Up_LS" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Dumper fully raised limit switch]]></Description>
+</Tag>
+<Tag Name="I_DMP_Down_LS" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Dumper fully lowered limit switch]]></Description>
+</Tag>
+<Tag Name="O_Conveyor_VFD_Run" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Run command to conveyor VFD]]></Description>
+</Tag>
+<Tag Name="O_Reject_Pusher" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Pneumatic reject pusher solenoid]]></Description>
+</Tag>
+<Tag Name="O_Diverter_1" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Pneumatic diverter lane 1 (A)]]></Description>
+</Tag>
+<Tag Name="O_Diverter_2" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Pneumatic diverter lane 2 (AA)]]></Description>
+</Tag>
+<Tag Name="O_Diverter_3" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Pneumatic diverter lane 3 (AAA)]]></Description>
+</Tag>
+<Tag Name="O_Diverter_4" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Pneumatic diverter lane 4 (Prime)]]></Description>
+</Tag>
+<Tag Name="O_Cam_Trigger" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Vision trigger]]></Description>
+</Tag>
+<Tag Name="O_DMP_Clamp_Sol" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Hydraulic clamp solenoid]]></Description>
+</Tag>
+<Tag Name="O_DMP_Raise_Sol" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Hydraulic raise solenoid]]></Description>
+</Tag>
+<Tag Name="O_DMP_Lower_Sol" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Hydraulic lower solenoid]]></Description>
+</Tag>
+<Tag Name="O_Beacon_Red" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Stack light red]]></Description>
+</Tag>
+<Tag Name="O_Beacon_Amber" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Stack light amber]]></Description>
+</Tag>
+<Tag Name="O_Beacon_Green" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Stack light green]]></Description>
+</Tag>
+<Tag Name="O_Horn" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Alarm horn]]></Description>
+</Tag>
+<Tag Name="SCADA_Start" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[HMI start command]]></Description>
+</Tag>
+<Tag Name="SCADA_Stop" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[HMI stop command]]></Description>
+</Tag>
+<Tag Name="Fault_Reset" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[HMI fault reset]]></Description>
+</Tag>
+<Tag Name="Alarm_Ack" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[HMI alarm acknowledge (silences horn)]]></Description>
+</Tag>
+<Tag Name="Alarm_Word" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Alarm bits for HMI/SCADA (see R07)]]></Description>
+</Tag>
+<Tag Name="Permissive" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[All start conditions OK]]></Description>
+</Tag>
+<Tag Name="RunLatch" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Line running (seal-in)]]></Description>
+</Tag>
+<Tag Name="VFD_NoFeedback" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Latched: VFD commanded but no run feedback]]></Description>
+</Tag>
+<Tag Name="LineFaulted" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Any line fault active]]></Description>
+</Tag>
+<Tag Name="T_VFD_Feedback" TagType="Base" DataType="TIMER" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[VFD run feedback supervision 3 s]]></Description>
+</Tag>
+<Tag Name="CW_BoxPrev" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Edge memory box at scale]]></Description>
+</Tag>
+<Tag Name="CW_Pending" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Box waiting for stable weight]]></Description>
+</Tag>
+<Tag Name="CW_Net_g" TagType="Base" DataType="REAL" Radix="Float" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Net weight (g)]]></Description>
+</Tag>
+<Tag Name="CW_Tare_g" TagType="Base" DataType="REAL" Radix="Float" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Box tare (g)]]></Description>
+</Tag>
+<Tag Name="CW_Target_g" TagType="Base" DataType="REAL" Radix="Float" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Target net weight (g)]]></Description>
+</Tag>
+<Tag Name="CW_TolNeg_g" TagType="Base" DataType="REAL" Radix="Float" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Allowed under-weight (g)]]></Description>
+</Tag>
+<Tag Name="CW_TolPos_g" TagType="Base" DataType="REAL" Radix="Float" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Allowed over-weight / give-away limit (g)]]></Description>
+</Tag>
+<Tag Name="CW_Result" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[1=accepted 2=underweight 3=overweight]]></Description>
+</Tag>
+<Tag Name="CW_Reject_Request" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Checkweigher reject request]]></Description>
+</Tag>
+<Tag Name="CW_Good_Count" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Accepted boxes]]></Description>
+</Tag>
+<Tag Name="CW_Reject_Count" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Weight rejects]]></Description>
+</Tag>
+<Tag Name="T_CW_Pulse" TagType="Base" DataType="TIMER" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Reject pusher pulse for weight reject]]></Description>
+</Tag>
+<Tag Name="MD_Detect_ONS" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[One-shot storage]]></Description>
+</Tag>
+<Tag Name="MD_Reject_Pending" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Contaminated box travelling to pusher]]></Description>
+</Tag>
+<Tag Name="MD_Fire" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Metal reject pusher firing]]></Description>
+</Tag>
+<Tag Name="MD_Confirm_Wait" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Waiting for reject bin confirmation]]></Description>
+</Tag>
+<Tag Name="MD_LineStop" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Latched CCP line stop (reject not confirmed or MD fault)]]></Description>
+</Tag>
+<Tag Name="MD_Detect_Count" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Metal detections]]></Description>
+</Tag>
+<Tag Name="MD_Reject_Confirmed" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Confirmed metal rejects]]></Description>
+</Tag>
+<Tag Name="T_MD_Travel" TagType="Base" DataType="TIMER" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Travel time detector -> pusher]]></Description>
+</Tag>
+<Tag Name="T_MD_Pulse" TagType="Base" DataType="TIMER" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Pusher pulse]]></Description>
+</Tag>
+<Tag Name="T_MD_Confirm" TagType="Base" DataType="TIMER" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Reject confirmation window]]></Description>
+</Tag>
+<Tag Name="SRT_EncPrev" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Encoder value previous scan]]></Description>
+</Tag>
+<Tag Name="SRT_Delta" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Encoder counts this scan]]></Description>
+</Tag>
+<Tag Name="SRT_PEPrev" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Edge memory induct PE]]></Description>
+</Tag>
+<Tag Name="SRT_Count" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Boxes being tracked]]></Description>
+</Tag>
+<Tag Name="SRT_Pos" TagType="Base" DataType="DINT" Dimensions="20" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Tracked box position (counts from induct)]]></Description>
+</Tag>
+<Tag Name="SRT_Lane" TagType="Base" DataType="DINT" Dimensions="20" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Tracked box destination lane]]></Description>
+</Tag>
+<Tag Name="SRT_Offset" TagType="Base" DataType="DINT" Dimensions="5" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Diverter position per lane (counts), index 1..4]]></Description>
+</Tag>
+<Tag Name="SRT_Window" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Diverter fire window (counts)]]></Description>
+</Tag>
+<Tag Name="SRT_End_Counts" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[End of sorter (counts) - remove from tracking]]></Description>
+</Tag>
+<Tag Name="SRT_Next_Lane" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Lane for next box (from vision grade)]]></Description>
+</Tag>
+<Tag Name="SRT_i" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Loop index]]></Description>
+</Tag>
+<Tag Name="SRT_L" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Lane of current box]]></Description>
+</Tag>
+<Tag Name="VIS_State" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[0=idle 1=trigger 2=wait result]]></Description>
+</Tag>
+<Tag Name="VIS_PEPrev" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Edge memory camera PE]]></Description>
+</Tag>
+<Tag Name="VIS_Tmr" TagType="Base" DataType="FBD_TIMER" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Vision result timeout 500 ms]]></Description>
+</Tag>
+<Tag Name="VIS_Good_Reads" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Valid vision results]]></Description>
+</Tag>
+<Tag Name="VIS_No_Reads" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Vision timeouts / no-reads]]></Description>
+</Tag>
+<Tag Name="DMP_Permit" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Dumper permissive]]></Description>
+</Tag>
+<Tag Name="DMP_Fault" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Latched dumper fault]]></Description>
+</Tag>
+<Tag Name="DMP_Step" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Sequence step 0/10/20/30/40/50]]></Description>
+</Tag>
+<Tag Name="DMP_Step_Prev" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Step previous scan]]></Description>
+</Tag>
+<Tag Name="DMP_Step_Changed" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Step changed this scan]]></Description>
+</Tag>
+<Tag Name="DMP_Cycle_Count" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Completed dump cycles]]></Description>
+</Tag>
+<Tag Name="T_DMP_Dwell" TagType="Base" DataType="TIMER" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Tip dwell 4 s]]></Description>
+</Tag>
+<Tag Name="T_DMP_Unclamp" TagType="Base" DataType="TIMER" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Unclamp delay 1 s]]></Description>
+</Tag>
+<Tag Name="T_DMP_Watchdog" TagType="Base" DataType="TIMER" Constant="false" ExternalAccess="Read/Write">
+<Description><![CDATA[Step watchdog 15 s]]></Description>
+</Tag>
+</Tags>
+<Routines>
+<Routine Name="MainRoutine" Type="RLL">
+<Description><![CDATA[Calls all routines]]></Description>
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment><![CDATA[Main routine: call each machine routine every scan / Appel de chaque routine machine]]></Comment>
+<Text><![CDATA[JSR(R01_RunControl,0);]]></Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Text><![CDATA[JSR(R02_Checkweigher,0);]]></Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Text><![CDATA[JSR(R03_Reject_CCP,0);]]></Text>
+</Rung>
+<Rung Number="3" Type="N">
+<Text><![CDATA[JSR(R04_Sorter,0);]]></Text>
+</Rung>
+<Rung Number="4" Type="N">
+<Text><![CDATA[JSR(R05_ComboDumper,0);]]></Text>
+</Rung>
+<Rung Number="5" Type="N">
+<Text><![CDATA[JSR(R06_VisionHandshake,0);]]></Text>
+</Rung>
+<Rung Number="6" Type="N">
+<Text><![CDATA[JSR(R07_Alarms,0);]]></Text>
+</Rung>
+</RLLContent>
+</Routine>
+<Routine Name="R01_RunControl" Type="RLL">
+<Description><![CDATA[Permissives, start/stop seal-in, VFD run and feedback, stack lights (ladder)]]></Description>
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment><![CDATA[Permissive: E-stop OK, stop PB not pressed, air OK, VFD ready and not faulted, no CCP line stop, no feedback fault]]></Comment>
+<Text><![CDATA[XIC(I_EStop_OK)XIC(I_Stop_PB)XIC(I_Air_Pressure_OK)XIC(I_VFD_Ready)XIO(I_VFD_Fault)XIO(MD_LineStop)XIO(VFD_NoFeedback)OTE(Permissive);]]></Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment><![CDATA[Start/stop seal-in from local push-button or HMI]]></Comment>
+<Text><![CDATA[[XIC(I_Start_PB),XIC(SCADA_Start),XIC(RunLatch)]XIC(Permissive)XIO(SCADA_Stop)OTE(RunLatch);]]></Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Comment><![CDATA[Conveyor VFD run command]]></Comment>
+<Text><![CDATA[XIC(RunLatch)OTE(O_Conveyor_VFD_Run);]]></Text>
+</Rung>
+<Rung Number="3" Type="N">
+<Comment><![CDATA[Run feedback supervision: VFD commanded but no running feedback for 3 s]]></Comment>
+<Text><![CDATA[XIC(O_Conveyor_VFD_Run)XIO(I_VFD_Running)TON(T_VFD_Feedback,3000,0);]]></Text>
+</Rung>
+<Rung Number="4" Type="N">
+<Text><![CDATA[XIC(T_VFD_Feedback.DN)OTL(VFD_NoFeedback);]]></Text>
+</Rung>
+<Rung Number="5" Type="N">
+<Comment><![CDATA[Reset feedback fault from HMI]]></Comment>
+<Text><![CDATA[XIC(Fault_Reset)OTU(VFD_NoFeedback);]]></Text>
+</Rung>
+<Rung Number="6" Type="N">
+<Comment><![CDATA[Stack light red = fault]]></Comment>
+<Text><![CDATA[XIC(LineFaulted)OTE(O_Beacon_Red);]]></Text>
+</Rung>
+<Rung Number="7" Type="N">
+<Comment><![CDATA[Stack light green = running, no fault]]></Comment>
+<Text><![CDATA[XIC(RunLatch)XIO(LineFaulted)OTE(O_Beacon_Green);]]></Text>
+</Rung>
+<Rung Number="8" Type="N">
+<Comment><![CDATA[Stack light amber = stopped, ready]]></Comment>
+<Text><![CDATA[XIO(RunLatch)XIO(LineFaulted)OTE(O_Beacon_Amber);]]></Text>
+</Rung>
+</RLLContent>
+</Routine>
+<Routine Name="R02_Checkweigher" Type="ST">
+<Description><![CDATA[Checkweigher classification (structured text)]]></Description>
+<STContent>
+<Line Number="0"><![CDATA[// R02 Checkweigher - classify each box when the scale reports a stable weight]]></Line>
+<Line Number="1"><![CDATA[// R02 Trieuse pondérale - classement de chaque boîte sur poids stable]]></Line>
+<Line Number="2"><![CDATA[IF I_Box_At_Scale AND NOT CW_BoxPrev THEN]]></Line>
+<Line Number="3"><![CDATA[    CW_Pending := 1;]]></Line>
+<Line Number="4"><![CDATA[END_IF;]]></Line>
+<Line Number="5"><![CDATA[CW_BoxPrev := I_Box_At_Scale;]]></Line>
+<Line Number="6"><![CDATA[]]></Line>
+<Line Number="7"><![CDATA[IF CW_Pending AND I_Scale_Stable THEN]]></Line>
+<Line Number="8"><![CDATA[    CW_Net_g := I_Scale_Gross_g - CW_Tare_g;]]></Line>
+<Line Number="9"><![CDATA[    IF CW_Net_g < (CW_Target_g - CW_TolNeg_g) THEN]]></Line>
+<Line Number="10"><![CDATA[        CW_Result := 2;                         // underweight - reject]]></Line>
+<Line Number="11"><![CDATA[        CW_Reject_Count := CW_Reject_Count + 1;]]></Line>
+<Line Number="12"><![CDATA[    ELSIF CW_Net_g > (CW_Target_g + CW_TolPos_g) THEN]]></Line>
+<Line Number="13"><![CDATA[        CW_Result := 3;                         // overweight / give-away - reject]]></Line>
+<Line Number="14"><![CDATA[        CW_Reject_Count := CW_Reject_Count + 1;]]></Line>
+<Line Number="15"><![CDATA[    ELSE]]></Line>
+<Line Number="16"><![CDATA[        CW_Result := 1;                         // accepted]]></Line>
+<Line Number="17"><![CDATA[        CW_Good_Count := CW_Good_Count + 1;]]></Line>
+<Line Number="18"><![CDATA[    END_IF;]]></Line>
+<Line Number="19"><![CDATA[    IF CW_Result <> 1 THEN]]></Line>
+<Line Number="20"><![CDATA[        CW_Reject_Request := 1;                 // pulse handled in ladder R03]]></Line>
+<Line Number="21"><![CDATA[    END_IF;]]></Line>
+<Line Number="22"><![CDATA[    CW_Pending := 0;]]></Line>
+<Line Number="23"><![CDATA[END_IF;]]></Line>
+</STContent>
+</Routine>
+<Routine Name="R03_Reject_CCP" Type="RLL">
+<Description><![CDATA[Metal detection HACCP CCP, fail-safe reject confirmation, reject pusher (ladder)]]></Description>
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment><![CDATA[HACCP CCP - metal detection. Detection: count and start tracking the contaminated box]]></Comment>
+<Text><![CDATA[XIC(I_MD_Detect)ONS(MD_Detect_ONS)OTL(MD_Reject_Pending)ADD(MD_Detect_Count,1,MD_Detect_Count);]]></Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment><![CDATA[Travel time detector -> reject pusher (set to line speed)]]></Comment>
+<Text><![CDATA[XIC(MD_Reject_Pending)TON(T_MD_Travel,800,0);]]></Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Comment><![CDATA[Box at pusher: fire, then wait for confirmation in the locked reject bin]]></Comment>
+<Text><![CDATA[XIC(T_MD_Travel.DN)OTL(MD_Fire)OTU(MD_Reject_Pending)OTL(MD_Confirm_Wait);]]></Text>
+</Rung>
+<Rung Number="3" Type="N">
+<Comment><![CDATA[Pusher pulse 300 ms]]></Comment>
+<Text><![CDATA[XIC(MD_Fire)TON(T_MD_Pulse,300,0);]]></Text>
+</Rung>
+<Rung Number="4" Type="N">
+<Text><![CDATA[XIC(T_MD_Pulse.DN)OTU(MD_Fire);]]></Text>
+</Rung>
+<Rung Number="5" Type="N">
+<Comment><![CDATA[Weight reject pulse (request from checkweigher ST routine)]]></Comment>
+<Text><![CDATA[XIC(CW_Reject_Request)TON(T_CW_Pulse,300,0);]]></Text>
+</Rung>
+<Rung Number="6" Type="N">
+<Text><![CDATA[XIC(T_CW_Pulse.DN)OTU(CW_Reject_Request);]]></Text>
+</Rung>
+<Rung Number="7" Type="N">
+<Comment><![CDATA[Reject pusher solenoid: metal reject OR weight reject]]></Comment>
+<Text><![CDATA[[XIC(MD_Fire),XIC(CW_Reject_Request)]OTE(O_Reject_Pusher);]]></Text>
+</Rung>
+<Rung Number="8" Type="N">
+<Comment><![CDATA[Confirmation window 1.5 s]]></Comment>
+<Text><![CDATA[XIC(MD_Confirm_Wait)TON(T_MD_Confirm,1500,0);]]></Text>
+</Rung>
+<Rung Number="9" Type="N">
+<Comment><![CDATA[Reject confirmed in bin]]></Comment>
+<Text><![CDATA[XIC(MD_Confirm_Wait)XIC(I_Reject_Bin_Confirm)OTU(MD_Confirm_Wait)ADD(MD_Reject_Confirmed,1,MD_Reject_Confirmed);]]></Text>
+</Rung>
+<Rung Number="10" Type="N">
+<Comment><![CDATA[FAIL-SAFE: reject NOT confirmed -> latch line stop (product may have passed)]]></Comment>
+<Text><![CDATA[XIC(T_MD_Confirm.DN)OTL(MD_LineStop)OTU(MD_Confirm_Wait);]]></Text>
+</Rung>
+<Rung Number="11" Type="N">
+<Comment><![CDATA[FAIL-SAFE: metal detector fault -> latch line stop]]></Comment>
+<Text><![CDATA[XIO(I_MD_Healthy)OTL(MD_LineStop);]]></Text>
+</Rung>
+<Rung Number="12" Type="N">
+<Comment><![CDATA[Reset only when detector healthy and no reject pending (QA must check product first)]]></Comment>
+<Text><![CDATA[XIC(Fault_Reset)XIC(I_MD_Healthy)XIO(MD_Confirm_Wait)XIO(MD_Reject_Pending)OTU(MD_LineStop);]]></Text>
+</Rung>
+</RLLContent>
+</Routine>
+<Routine Name="R04_Sorter" Type="ST">
+<Description><![CDATA[Encoder-tracked sortation, 4 pneumatic diverters (structured text)]]></Description>
+<STContent>
+<Line Number="0"><![CDATA[// R04 Encoder-tracked sortation - 4 pneumatic diverters (A, AA, AAA, Prime)]]></Line>
+<Line Number="1"><![CDATA[// R04 Tri suivi par codeur - 4 déflecteurs pneumatiques]]></Line>
+<Line Number="2"><![CDATA[SRT_Delta := I_Encoder_Counts - SRT_EncPrev;]]></Line>
+<Line Number="3"><![CDATA[SRT_EncPrev := I_Encoder_Counts;]]></Line>
+<Line Number="4"><![CDATA[]]></Line>
+<Line Number="5"><![CDATA[// New box at induct: store destination lane from vision grade (0 = no-read -> end of line)]]></Line>
+<Line Number="6"><![CDATA[IF I_Sort_Induct_PE AND NOT SRT_PEPrev AND SRT_Count < 20 THEN]]></Line>
+<Line Number="7"><![CDATA[    SRT_Pos[SRT_Count] := 0;]]></Line>
+<Line Number="8"><![CDATA[    SRT_Lane[SRT_Count] := SRT_Next_Lane;]]></Line>
+<Line Number="9"><![CDATA[    SRT_Count := SRT_Count + 1;]]></Line>
+<Line Number="10"><![CDATA[END_IF;]]></Line>
+<Line Number="11"><![CDATA[SRT_PEPrev := I_Sort_Induct_PE;]]></Line>
+<Line Number="12"><![CDATA[]]></Line>
+<Line Number="13"><![CDATA[O_Diverter_1 := 0;]]></Line>
+<Line Number="14"><![CDATA[O_Diverter_2 := 0;]]></Line>
+<Line Number="15"><![CDATA[O_Diverter_3 := 0;]]></Line>
+<Line Number="16"><![CDATA[O_Diverter_4 := 0;]]></Line>
+<Line Number="17"><![CDATA[]]></Line>
+<Line Number="18"><![CDATA[// Move every tracked box and fire its diverter inside the window]]></Line>
+<Line Number="19"><![CDATA[IF SRT_Count > 0 THEN]]></Line>
+<Line Number="20"><![CDATA[    FOR SRT_i := 0 TO SRT_Count - 1 BY 1 DO]]></Line>
+<Line Number="21"><![CDATA[        SRT_Pos[SRT_i] := SRT_Pos[SRT_i] + SRT_Delta;]]></Line>
+<Line Number="22"><![CDATA[        SRT_L := SRT_Lane[SRT_i];]]></Line>
+<Line Number="23"><![CDATA[        IF SRT_L >= 1 AND SRT_L <= 4 THEN]]></Line>
+<Line Number="24"><![CDATA[            IF SRT_Pos[SRT_i] >= SRT_Offset[SRT_L] AND SRT_Pos[SRT_i] < SRT_Offset[SRT_L] + SRT_Window THEN]]></Line>
+<Line Number="25"><![CDATA[                CASE SRT_L OF]]></Line>
+<Line Number="26"><![CDATA[                    1: O_Diverter_1 := 1;]]></Line>
+<Line Number="27"><![CDATA[                    2: O_Diverter_2 := 1;]]></Line>
+<Line Number="28"><![CDATA[                    3: O_Diverter_3 := 1;]]></Line>
+<Line Number="29"><![CDATA[                    4: O_Diverter_4 := 1;]]></Line>
+<Line Number="30"><![CDATA[                END_CASE;]]></Line>
+<Line Number="31"><![CDATA[            END_IF;]]></Line>
+<Line Number="32"><![CDATA[        END_IF;]]></Line>
+<Line Number="33"><![CDATA[    END_FOR;]]></Line>
+<Line Number="34"><![CDATA[END_IF;]]></Line>
+<Line Number="35"><![CDATA[]]></Line>
+<Line Number="36"><![CDATA[// Oldest box past the end of the sorter: remove it (shift queue)]]></Line>
+<Line Number="37"><![CDATA[IF SRT_Count > 0 THEN]]></Line>
+<Line Number="38"><![CDATA[    IF SRT_Pos[0] > SRT_End_Counts THEN]]></Line>
+<Line Number="39"><![CDATA[        FOR SRT_i := 0 TO 18 BY 1 DO]]></Line>
+<Line Number="40"><![CDATA[            SRT_Pos[SRT_i] := SRT_Pos[SRT_i + 1];]]></Line>
+<Line Number="41"><![CDATA[            SRT_Lane[SRT_i] := SRT_Lane[SRT_i + 1];]]></Line>
+<Line Number="42"><![CDATA[        END_FOR;]]></Line>
+<Line Number="43"><![CDATA[        SRT_Count := SRT_Count - 1;]]></Line>
+<Line Number="44"><![CDATA[    END_IF;]]></Line>
+<Line Number="45"><![CDATA[END_IF;]]></Line>
+</STContent>
+</Routine>
+<Routine Name="R05_ComboDumper" Type="RLL">
+<Description><![CDATA[Hydraulic combo dumper sequence with interlocks and watchdog (ladder)]]></Description>
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment><![CDATA[Hydraulic combo dumper permissive: guard closed, HPU running, E-stop OK, no fault]]></Comment>
+<Text><![CDATA[XIC(I_DMP_Guard_Closed)XIC(I_HPU_Running)XIC(I_EStop_OK)XIO(DMP_Fault)OTE(DMP_Permit);]]></Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment><![CDATA[Step 0 -> 10: start when combo present and grinder hopper ready]]></Comment>
+<Text><![CDATA[XIC(DMP_Permit)EQU(DMP_Step,0)XIC(I_Combo_Present)XIC(I_Hopper_Ready)XIC(I_DMP_Start_PB)MOV(10,DMP_Step);]]></Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Comment><![CDATA[Clamp held closed during steps 10 to 40]]></Comment>
+<Text><![CDATA[LIM(10,DMP_Step,40)OTE(O_DMP_Clamp_Sol);]]></Text>
+</Rung>
+<Rung Number="3" Type="N">
+<Comment><![CDATA[Step 10 -> 20: clamp confirmed]]></Comment>
+<Text><![CDATA[EQU(DMP_Step,10)XIC(I_DMP_Clamped)MOV(20,DMP_Step);]]></Text>
+</Rung>
+<Rung Number="4" Type="N">
+<Comment><![CDATA[Step 20: raise]]></Comment>
+<Text><![CDATA[EQU(DMP_Step,20)XIC(DMP_Permit)OTE(O_DMP_Raise_Sol);]]></Text>
+</Rung>
+<Rung Number="5" Type="N">
+<Comment><![CDATA[Step 20 -> 30: fully raised]]></Comment>
+<Text><![CDATA[EQU(DMP_Step,20)XIC(I_DMP_Up_LS)MOV(30,DMP_Step);]]></Text>
+</Rung>
+<Rung Number="6" Type="N">
+<Comment><![CDATA[Step 30: tip dwell 4 s]]></Comment>
+<Text><![CDATA[EQU(DMP_Step,30)TON(T_DMP_Dwell,4000,0);]]></Text>
+</Rung>
+<Rung Number="7" Type="N">
+<Text><![CDATA[EQU(DMP_Step,30)XIC(T_DMP_Dwell.DN)MOV(40,DMP_Step);]]></Text>
+</Rung>
+<Rung Number="8" Type="N">
+<Comment><![CDATA[Step 40: lower]]></Comment>
+<Text><![CDATA[EQU(DMP_Step,40)XIC(DMP_Permit)OTE(O_DMP_Lower_Sol);]]></Text>
+</Rung>
+<Rung Number="9" Type="N">
+<Comment><![CDATA[Step 40 -> 50: fully lowered]]></Comment>
+<Text><![CDATA[EQU(DMP_Step,40)XIC(I_DMP_Down_LS)MOV(50,DMP_Step);]]></Text>
+</Rung>
+<Rung Number="10" Type="N">
+<Comment><![CDATA[Step 50: unclamp delay, then cycle complete]]></Comment>
+<Text><![CDATA[EQU(DMP_Step,50)TON(T_DMP_Unclamp,1000,0);]]></Text>
+</Rung>
+<Rung Number="11" Type="N">
+<Text><![CDATA[EQU(DMP_Step,50)XIC(T_DMP_Unclamp.DN)MOV(0,DMP_Step)ADD(DMP_Cycle_Count,1,DMP_Cycle_Count);]]></Text>
+</Rung>
+<Rung Number="12" Type="N">
+<Comment><![CDATA[Step watchdog: detect step change]]></Comment>
+<Text><![CDATA[NEQ(DMP_Step,DMP_Step_Prev)OTE(DMP_Step_Changed);]]></Text>
+</Rung>
+<Rung Number="13" Type="N">
+<Comment><![CDATA[Step watchdog: same step longer than 15 s (stuck valve, limit switch, low pressure)]]></Comment>
+<Text><![CDATA[NEQ(DMP_Step,0)XIO(DMP_Step_Changed)TON(T_DMP_Watchdog,15000,0);]]></Text>
+</Rung>
+<Rung Number="14" Type="N">
+<Text><![CDATA[MOV(DMP_Step,DMP_Step_Prev);]]></Text>
+</Rung>
+<Rung Number="15" Type="N">
+<Text><![CDATA[XIC(T_DMP_Watchdog.DN)OTL(DMP_Fault);]]></Text>
+</Rung>
+<Rung Number="16" Type="N">
+<Comment><![CDATA[Guard opened during cycle -> fault (all valves de-energised, load held by valves)]]></Comment>
+<Text><![CDATA[NEQ(DMP_Step,0)XIO(I_DMP_Guard_Closed)OTL(DMP_Fault);]]></Text>
+</Rung>
+<Rung Number="17" Type="N">
+<Comment><![CDATA[Reset at bottom: back to idle (unclamps)]]></Comment>
+<Text><![CDATA[XIC(Fault_Reset)XIC(I_DMP_Down_LS)XIC(I_DMP_Guard_Closed)OTU(DMP_Fault)MOV(0,DMP_Step);]]></Text>
+</Rung>
+<Rung Number="18" Type="N">
+<Comment><![CDATA[Reset when not at bottom: recover by lowering first (step 40)]]></Comment>
+<Text><![CDATA[XIC(Fault_Reset)XIO(I_DMP_Down_LS)XIC(I_DMP_Guard_Closed)XIC(I_HPU_Running)OTU(DMP_Fault)MOV(40,DMP_Step);]]></Text>
+</Rung>
+</RLLContent>
+</Routine>
+<Routine Name="R06_VisionHandshake" Type="ST">
+<Description><![CDATA[PLC <-> camera handshake with timeout (structured text)]]></Description>
+<STContent>
+<Line Number="0"><![CDATA[// R06 PLC <-> grading camera handshake with 500 ms timeout]]></Line>
+<Line Number="1"><![CDATA[// R06 Échange automate <-> caméra de classement, délai max 500 ms]]></Line>
+<Line Number="2"><![CDATA[VIS_Tmr.PRE := 500;]]></Line>
+<Line Number="3"><![CDATA[VIS_Tmr.Reset := 0;]]></Line>
+<Line Number="4"><![CDATA[]]></Line>
+<Line Number="5"><![CDATA[CASE VIS_State OF]]></Line>
+<Line Number="6"><![CDATA[    0:  // idle: wait for a cut under the camera]]></Line>
+<Line Number="7"><![CDATA[        O_Cam_Trigger := 0;]]></Line>
+<Line Number="8"><![CDATA[        IF I_Cut_At_Camera AND NOT VIS_PEPrev AND I_Cam_Ready THEN]]></Line>
+<Line Number="9"><![CDATA[            VIS_State := 1;]]></Line>
+<Line Number="10"><![CDATA[        END_IF;]]></Line>
+<Line Number="11"><![CDATA[    1:  // trigger acquisition]]></Line>
+<Line Number="12"><![CDATA[        O_Cam_Trigger := 1;]]></Line>
+<Line Number="13"><![CDATA[        VIS_State := 2;]]></Line>
+<Line Number="14"><![CDATA[    2:  // wait for result or timeout]]></Line>
+<Line Number="15"><![CDATA[        IF I_Cam_Result_Valid THEN]]></Line>
+<Line Number="16"><![CDATA[            O_Cam_Trigger := 0;]]></Line>
+<Line Number="17"><![CDATA[            SRT_Next_Lane := I_Cam_Grade;]]></Line>
+<Line Number="18"><![CDATA[            IF SRT_Next_Lane < 0 OR SRT_Next_Lane > 4 THEN]]></Line>
+<Line Number="19"><![CDATA[                SRT_Next_Lane := 0;]]></Line>
+<Line Number="20"><![CDATA[            END_IF;]]></Line>
+<Line Number="21"><![CDATA[            VIS_Good_Reads := VIS_Good_Reads + 1;]]></Line>
+<Line Number="22"><![CDATA[            VIS_State := 0;]]></Line>
+<Line Number="23"><![CDATA[        ELSIF VIS_Tmr.DN THEN]]></Line>
+<Line Number="24"><![CDATA[            O_Cam_Trigger := 0;]]></Line>
+<Line Number="25"><![CDATA[            SRT_Next_Lane := 0;                 // no-read: product to end-of-line rework]]></Line>
+<Line Number="26"><![CDATA[            VIS_No_Reads := VIS_No_Reads + 1;]]></Line>
+<Line Number="27"><![CDATA[            VIS_State := 0;]]></Line>
+<Line Number="28"><![CDATA[        END_IF;]]></Line>
+<Line Number="29"><![CDATA[END_CASE;]]></Line>
+<Line Number="30"><![CDATA[]]></Line>
+<Line Number="31"><![CDATA[VIS_Tmr.TimerEnable := (VIS_State = 2);]]></Line>
+<Line Number="32"><![CDATA[TONR(VIS_Tmr);]]></Line>
+<Line Number="33"><![CDATA[VIS_PEPrev := I_Cut_At_Camera;]]></Line>
+</STContent>
+</Routine>
+<Routine Name="R07_Alarms" Type="RLL">
+<Description><![CDATA[Alarm summary, Alarm_Word for HMI/SCADA, horn (ladder)]]></Description>
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment><![CDATA[Line fault summary]]></Comment>
+<Text><![CDATA[[XIO(I_EStop_OK),XIC(MD_LineStop),XIC(VFD_NoFeedback),XIC(I_VFD_Fault),XIC(DMP_Fault),XIO(I_Air_Pressure_OK)]OTE(LineFaulted);]]></Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment><![CDATA[Alarm_Word bit 0: E-stop]]></Comment>
+<Text><![CDATA[XIO(I_EStop_OK)OTE(Alarm_Word.0);]]></Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Comment><![CDATA[Alarm_Word bit 1: metal detection CCP line stop]]></Comment>
+<Text><![CDATA[XIC(MD_LineStop)OTE(Alarm_Word.1);]]></Text>
+</Rung>
+<Rung Number="3" Type="N">
+<Comment><![CDATA[Alarm_Word bit 2: VFD fault]]></Comment>
+<Text><![CDATA[XIC(I_VFD_Fault)OTE(Alarm_Word.2);]]></Text>
+</Rung>
+<Rung Number="4" Type="N">
+<Comment><![CDATA[Alarm_Word bit 3: VFD no run feedback]]></Comment>
+<Text><![CDATA[XIC(VFD_NoFeedback)OTE(Alarm_Word.3);]]></Text>
+</Rung>
+<Rung Number="5" Type="N">
+<Comment><![CDATA[Alarm_Word bit 4: combo dumper fault]]></Comment>
+<Text><![CDATA[XIC(DMP_Fault)OTE(Alarm_Word.4);]]></Text>
+</Rung>
+<Rung Number="6" Type="N">
+<Comment><![CDATA[Alarm_Word bit 5: low air pressure]]></Comment>
+<Text><![CDATA[XIO(I_Air_Pressure_OK)OTE(Alarm_Word.5);]]></Text>
+</Rung>
+<Rung Number="7" Type="N">
+<Comment><![CDATA[Alarm_Word bit 6: vision no-read (warning)]]></Comment>
+<Text><![CDATA[XIC(I_Cut_At_Camera)XIO(I_Cam_Ready)OTE(Alarm_Word.6);]]></Text>
+</Rung>
+<Rung Number="8" Type="N">
+<Comment><![CDATA[Horn until acknowledged; acknowledge clears when fault clears]]></Comment>
+<Text><![CDATA[XIC(LineFaulted)XIO(Alarm_Ack)OTE(O_Horn);]]></Text>
+</Rung>
+<Rung Number="9" Type="N">
+<Text><![CDATA[XIO(LineFaulted)OTU(Alarm_Ack);]]></Text>
+</Rung>
+</RLLContent>
+</Routine>
+</Routines>
+</Program>
+</Programs>
+</Controller>
+</RSLogix5000Content>
